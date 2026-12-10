@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-slate-50 text-slate-900 antialiased; }
+  a, button { @apply transition-colors; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-600; }
+  button:disabled { @apply cursor-not-allowed opacity-55; }
+  h1 { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
+  h2 { @apply text-lg font-semibold tracking-tight; }
+}
+
+@layer components {
+  .site-header { @apply border-b border-slate-200 bg-white; }
+  .site-header-inner { @apply mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-7; }
+  .brand { @apply inline-flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg; }
+  .brand-mark { @apply grid h-8 w-8 place-items-center rounded-lg bg-indigo-700 text-sm font-semibold text-white; }
+  .nav-link { @apply rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100; }
+  .skip-link { @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-2; }
+  .page { @apply mx-auto max-w-5xl px-4 py-7 sm:px-7 sm:py-10; }
+  .reading-width { @apply mx-auto max-w-3xl; }
+  .intro { @apply mb-7 rounded-2xl bg-indigo-950 p-6 text-white sm:p-10; }
+  .intro p { @apply mt-3 max-w-xl text-sm leading-6 text-indigo-100 sm:text-base; }
+  .community-grid { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .community-card { @apply flex h-full flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 hover:border-indigo-400 hover:bg-indigo-50/40; }
+  .community-card p { @apply flex-1 text-sm leading-relaxed text-slate-600; }
+  .community-icon { @apply grid h-10 w-10 place-items-center rounded-lg bg-indigo-100 text-sm font-bold text-indigo-800; }
+  .web-development { @apply bg-cyan-100 text-cyan-900; }
+  .student-life { @apply bg-amber-100 text-amber-900; }
+  .card-action { @apply mt-2 flex justify-between text-sm font-semibold text-indigo-800; }
+  .heading-row { @apply mb-5 flex flex-wrap items-end justify-between gap-4; }
+  .muted { @apply text-sm leading-relaxed text-slate-600; }
+  .back-link { @apply mb-4 inline-block text-sm font-semibold text-indigo-800 hover:underline; }
+  .text-link { @apply text-sm font-semibold text-indigo-800 underline decoration-indigo-300 underline-offset-3 hover:text-indigo-950; }
+  .panel { @apply rounded-xl border border-slate-200 bg-white p-4 sm:p-5; }
+  .button { @apply inline-flex min-h-10 items-center justify-center rounded-lg px-3.5 py-2 text-center text-sm font-semibold; }
+  .primary { @apply bg-indigo-700 text-white hover:bg-indigo-800; }
+  .secondary { @apply border border-slate-300 bg-white text-slate-800 hover:border-indigo-500 hover:bg-indigo-50; }
+  .quiet { @apply text-slate-700 hover:bg-slate-100; }
+  .danger { @apply border border-red-200 bg-white text-red-800 hover:bg-red-50; }
+  .field { @apply flex min-w-0 flex-col gap-1.5 text-sm font-medium; }
+  .field input, .field textarea, .field select { @apply min-h-10 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900; }
+  .field textarea { @apply resize-y; }
+  .form-stack { @apply grid gap-4; }
+  .form-actions { @apply flex flex-wrap justify-end gap-2; }
+  .filter-bar { @apply grid gap-3 sm:flex sm:flex-wrap sm:items-end; }
+  .alert { @apply my-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900; }
+  .notice { @apply my-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900; }
+  .post-list { @apply mt-5 grid gap-3; }
+  .post-card { @apply rounded-xl border border-slate-200 bg-white p-4 sm:p-5; }
+  .post-link { @apply wrap-anywhere hover:text-indigo-800 hover:underline; }
+  .post-meta { @apply mb-2 flex flex-wrap items-center gap-2.5 text-xs text-slate-600; }
+  .status { @apply rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700; }
+  .status-answered { @apply bg-emerald-100 text-emerald-900; }
+  .match-panel { @apply rounded-lg border border-indigo-200 bg-indigo-50 p-4; }
+  .match-panel p { @apply mt-2 text-sm text-slate-700; }
+  .match-list { @apply mt-2 divide-y divide-indigo-100; }
+  .match-list li { @apply flex flex-wrap items-center justify-between gap-2 py-2; }
+  .thread-description { @apply my-5 leading-relaxed text-slate-800; }
+  .replies { @apply mt-5 grid gap-3; }
+  .reply-list { @apply grid gap-2; }
+  .reply { @apply rounded-xl border border-slate-200 bg-white p-4; }
+  .accepted { @apply border-emerald-300 bg-emerald-50; }
+}
