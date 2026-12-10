@@ -105,6 +105,10 @@ Verified in a production build with MongoDB and Chrome. Browser checks covered n
 
 Upload this application folder as the repository root. Commit the lockfile and leave out .env, node_modules, dist, and .mongo-data.
 
-For a hosted demo, connect the repository to a Node web service and configure a dedicated MongoDB database. Use **npm ci --include=dev && npm run build** as the build command and **npm start** as the start command. Set **BIND_HOST=0.0.0.0**, **MONGODB_URI**, and **MONGODB_DB** in the hosting environment, then run the seed command once against that database. Use /api/health as the health check path. [Render Express deployment documentation](https://render.com/docs/deploy-node-express-app)
+### Vercel
+
+Import the GitHub repository as a Vite project with the repository root as the project directory. Vercel builds the React app with **npm run build** and serves the **dist** directory. The **api/handler.js** function runs the same Express API as the local server. **vercel.json** routes API requests to the function and handles direct links to React pages.
+
+Set **MONGODB_URI** to a reachable MongoDB connection string in the Vercel project environment and **MONGODB_DB** to **campus_discussions**. Give the database user access to create the application's index and read and write the demo data. Populate the database once with **npm run seed** from a machine authorized to connect to the database. Use **/api/health** to verify the connection after deploying. [Vite on Vercel documentation](https://vercel.com/docs/frameworks/frontend/vite)
 
 This exam prototype uses a shared demo workspace. Anyone who can reach its API can modify the demo posts, so use sample data only when hosting it.
