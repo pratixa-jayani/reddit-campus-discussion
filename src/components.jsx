@@ -1,8 +1,8 @@
-import { ArrowBigDown, ArrowBigUp, Bookmark, MessageCircle } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, Bookmark, Check, MessageCircle, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, communityPath, errorMessage, postPath } from './api.js';
-import { useSavedThreads } from './preferences.jsx';
+import { usePreferences } from './preferences.jsx';
 
 export function Alert({ children }) {
   if (!children) return null;
@@ -27,6 +27,16 @@ export function DateLabel({ value }) {
 
 export function CommunityAvatar({ community }) {
   return <span className={'community-icon ' + community._id} aria-hidden="true">{community.initials}</span>;
+}
+
+export function JoinButton({ community }) {
+  const { joined, toggleJoined } = usePreferences();
+  const isJoined = joined.includes(community._id);
+  const Icon = isJoined ? Check : Plus;
+  return <button className="join-button" type="button" aria-pressed={isJoined}
+    aria-label={(isJoined ? 'Leave ' : 'Join ') + community.name} onClick={() => toggleJoined(community._id)}>
+    <Icon size={15} aria-hidden="true" /> {isJoined ? 'Joined' : 'Join'}
+  </button>;
 }
 
 function VoteControl({ post }) {
@@ -67,7 +77,7 @@ function VoteControl({ post }) {
 }
 
 export function PostActions({ post, inThread = false }) {
-  const { saved, toggleSaved } = useSavedThreads();
+  const { saved, toggleSaved } = usePreferences();
   const isSaved = saved.includes(post._id);
   const replyCount = post.replyCount ?? post.replies?.length ?? 0;
   const replyLabel = replyCount + (replyCount === 1 ? ' reply' : ' replies');

@@ -13,6 +13,19 @@
   --color-lime: #dcefa7;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #171d25;
+  --color-surface: #212a36;
+  --color-line: #3b485a;
+  --color-ink: #f1f5f2;
+  --color-muted: #b8c7ca;
+  --color-forest: #b2e3cd;
+  --color-deep: #e2f3e9;
+  --color-leaf: #2d443e;
+  --color-lime: #345449;
+}
+
 @layer base {
   body { @apply bg-paper text-ink antialiased; }
   button, a { @apply transition-colors; }
@@ -35,6 +48,8 @@
   .global-search svg, .community-search svg { @apply shrink-0; }
   .search-icon { @apply grid min-h-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-forest; }
   .header-action { @apply justify-self-end whitespace-nowrap; }
+  .header-controls { @apply flex items-center gap-1 justify-self-end whitespace-nowrap sm:gap-2; }
+  .theme-control { @apply shrink-0; }
   .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:z-50 focus:rounded focus:bg-surface focus:p-2; }
 
   .app-grid { @apply mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] md:grid-cols-[13.25rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]; }
@@ -57,7 +72,7 @@
 
   .feed-layout { @apply grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_16rem] 2xl:gap-7; }
   .feed-main { @apply min-w-0; }
-  .feed-heading { @apply relative isolate mb-4 flex min-h-32 items-center overflow-hidden rounded-2xl bg-deep px-4 py-5 text-white sm:min-h-40 sm:px-6; }
+  .feed-heading { @apply relative isolate mb-4 flex min-h-32 flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl bg-[#103127] px-4 py-5 text-white sm:min-h-40 sm:px-6; }
   .feed-heading-text { @apply relative z-[1] min-w-0; }
   .feed-heading-text > .community-icon { @apply mb-2 size-8; }
   .feed-heading p { @apply mt-1.5 max-w-lg text-sm leading-relaxed text-[#d1e2d6] sm:text-base; }
@@ -106,12 +121,28 @@
   .vote-error { @apply basis-full text-xs text-red-800; }
 
   .community-grid { @apply grid gap-3 sm:grid-cols-2 xl:grid-cols-3; }
-  .community-card { @apply flex h-full min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4 hover:border-forest sm:p-5; }
-  .community-card p { @apply flex-1 text-sm leading-relaxed text-muted; }
+  .directory-heading { @apply mb-4 flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-6; }
+  .directory-heading p { @apply mt-2 text-sm leading-relaxed text-muted; }
+  .topic-filters { @apply mb-4 flex flex-wrap gap-2; }
+  .topic-filters button { @apply min-h-9 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-muted hover:bg-leaf; }
+  .topic-filters button[aria-pressed="true"] { @apply border-transparent bg-lime text-deep; }
+  .directory-section { @apply mb-6; }
+  .directory-section > h2 { @apply mb-2; }
+  .directory-card { @apply flex h-full min-w-0 flex-col gap-3 rounded-xl border border-line bg-surface p-3.5 hover:border-forest sm:p-4; }
+  .directory-card-top { @apply flex items-center gap-2.5; }
+  .directory-card-top .community-icon { @apply size-8 rounded-full text-xs; }
+  .directory-name { @apply min-w-0 flex-1 font-semibold leading-tight text-ink wrap-anywhere hover:underline; }
+  .directory-card p { @apply flex-1 text-sm leading-relaxed text-muted; }
+  .directory-open { @apply inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-forest hover:underline; }
+  .join-button { @apply inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-line bg-paper px-2.5 text-xs font-semibold text-ink hover:bg-leaf; }
+  .join-button[aria-pressed="true"] { @apply border-transparent bg-leaf text-forest; }
+  .community-setup { @apply grid gap-3; }
+  .topic-options { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
+  .topic-options button { @apply flex min-h-11 items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 text-left text-sm font-semibold hover:bg-leaf; }
+  .topic-options button[aria-pressed="true"] { @apply border-forest bg-leaf text-forest; }
   .community-icon { @apply grid size-10 shrink-0 place-items-center rounded-xl bg-leaf text-sm font-bold text-deep; }
   .web-development { @apply bg-[#dfe9f5] text-[#213851]; }
   .student-life { @apply bg-[#f8e7c4] text-[#63491a]; }
-  .card-action { @apply mt-3 flex items-center justify-between text-sm font-semibold text-forest; }
   .empty-state { @apply mt-3 grid justify-items-start gap-2 rounded-xl border border-line bg-surface p-5 sm:p-6; }
   .empty-state p { @apply text-sm text-muted; }
   .empty-state .button { @apply mt-1; }
@@ -149,4 +180,19 @@
   .reply-list { @apply grid gap-2; }
   .reply { @apply rounded-xl border border-line bg-surface p-4; }
   .accepted { @apply border-[#b9c9b6] bg-leaf; }
+  .about-hero { @apply grid items-center gap-5 rounded-2xl border border-line bg-leaf p-5 sm:grid-cols-[minmax(0,1fr)_10rem] sm:p-9; }
+  .about-hero p { @apply mt-3 mb-5 max-w-lg leading-relaxed text-muted; }
+  .about-symbol { @apply hidden aspect-square items-center justify-center rounded-[2rem] bg-lime text-deep sm:flex; }
+  .about-symbol svg:last-child { @apply -mt-16 -ml-4; }
+  .about-features { @apply mt-4 grid gap-3 sm:grid-cols-2; }
+  .about-features svg { @apply mb-2 text-forest; }
+  .about-features h2 { @apply mb-1; }
+  .about-credit { @apply mt-5; }
 }
+
+:root[data-theme="dark"] .primary { background: #b2e3cd; color: #132b23; }
+:root[data-theme="dark"] .primary:hover { background: #c8f1dc; }
+:root[data-theme="dark"] .aside-card { background: #24333a; }
+:root[data-theme="dark"] .alert { background: #3d2830; border-color: #8a4e5f; color: #ffdbe1; }
+:root[data-theme="dark"] .delete-link, :root[data-theme="dark"] .vote-error { color: #ffb6bf; }
+:root[data-theme="dark"] .accepted { border-color: #4d7867; }

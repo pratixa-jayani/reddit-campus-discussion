@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
-import { ArrowUpRight, Bookmark, House, LayoutGrid, MessagesSquare, Plus, Search } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Compass, House, Info, Moon, Plus, Search, Sun } from 'lucide-react';
 import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { communityPath } from './api.js';
 import { CommunityAvatar } from './components.jsx';
+import { usePreferences } from './preferences.jsx';
 
 const navigation = [
   { to: '/', label: 'Feed', icon: House },
-  { to: '/communities', label: 'Communities', icon: LayoutGrid },
+  { to: '/communities', label: 'Explore', icon: Compass },
   { to: '/saved', label: 'Saved', icon: Bookmark },
+  { to: '/about', label: 'About', icon: Info },
 ];
 
 function Navigation({ label, className }) {
@@ -23,9 +25,13 @@ function Navigation({ label, className }) {
 export function Layout({ communities, children }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { joined, theme, toggleTheme } = usePreferences();
   const active = matchPath('/communities/:communityId/*', location.pathname);
-  const newPath = active ? communityPath(active.params.communityId) + '/new' : '/communities?action=post';
+  const activeId = active?.params.communityId;
+  const newPath = activeId && activeId !== 'new' ? communityPath(activeId) + '/new' : '/communities?action=post';
   const search = location.pathname === '/' ? new URLSearchParams(location.search).get('q') || '' : '';
+  const shortcuts = joined.length ? communities.filter(community => joined.includes(community._id)) : communities;
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
 
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);
@@ -43,25 +49,34 @@ export function Layout({ communities, children }) {
       <header className="site-header">
         <div className="site-header-inner">
           <Link to="/" className="brand">
-            <span className="brand-mark" aria-hidden="true"><MessagesSquare size={22} strokeWidth={2.4} /></span>
-            <span>Campus <span className="brand-sub">Discussions</span></span>
+            <img src="/campus-mark.svg" className="brand-mark" alt="" />
+            <span>reddit-campus <span className="brand-sub">Discussion</span></span>
           </Link>
           <form key={search} onSubmit={searchPosts} className="global-search" role="search" aria-label="Search all discussions">
             <button className="search-icon" type="submit" aria-label="Search"><Search size={19} aria-hidden="true" /></button>
             <input name="q" type="search" aria-label="Search all discussions" placeholder="Search discussions" defaultValue={search} maxLength={120} />
           </form>
-          <Link to={newPath} className="button primary header-action"><Plus size={18} aria-hidden="true" /> New post</Link>
+          <div className="header-controls">
+            <button type="button" className="theme-control icon-link" onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}>
+              <ThemeIcon size={19} aria-hidden="true" />
+            </button>
+            <Link to={newPath} className="button primary"><Plus size={18} aria-hidden="true" /> New post</Link>
+          </div>
         </div>
       </header>
       <div className="app-grid">
         <aside className="sidebar">
           <Navigation label="Main navigation" className="main-nav" />
+          <NavLink to="/communities/new" className="nav-link">
+            <Plus size={19} aria-hidden="true" /><span>Start a community</span>
+          </NavLink>
           <section className="sidebar-community" aria-labelledby="sidebar-community-title">
             <div>
-              <h2 id="sidebar-community-title">Communities</h2>
+              <h2 id="sidebar-community-title">{joined.length ? 'Joined communities' : 'Communities'}</h2>
               <Link aria-label="Browse all communities" to="/communities" className="icon-link"><ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
-            {communities.map(community => (
+            {shortcuts.map(community => (
               <NavLink key={community._id} to={communityPath(community._id)} className="community-nav">
                 <CommunityAvatar community={community} /><span>{community.name}</span>
               </NavLink>

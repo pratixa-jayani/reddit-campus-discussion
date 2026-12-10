@@ -1,38 +1,61 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-const SavedThreadsContext = createContext(null);
+const PreferencesContext = createContext(null);
 const storageKey = 'campus-discussions:saved';
+const joinedKey = 'campus-discussions:joined';
+const themeKey = 'campus-discussions:theme';
 
-function readSaved() {
+function readList(key, pattern) {
   try {
-    const ids = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string' && /^[0-9a-f]{24}$/.test(id)).slice(0, 100);
+    const ids = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string' && pattern.test(id)).slice(0, 100);
   } catch {
-    // Saving still works for the current visit if storage is disabled.
+    // Preferences remain usable for the current visit.
   }
   return [];
 }
 
-export function SavedThreadsProvider({ children }) {
-  const [saved, setSaved] = useState(readSaved);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(saved));
-    } catch {
-      // Keep the current list in memory.
-    }
-  }, [saved]);
-
-  function toggleSaved(id) {
-    setSaved(current => current.includes(id)
-      ? current.filter(item => item !== id)
-      : [id, ...current].slice(0, 100));
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Keep preferences in memory when browser storage is disabled.
   }
-
-  return <SavedThreadsContext.Provider value={{ saved, toggleSaved }}>{children}</SavedThreadsContext.Provider>;
 }
 
-export function useSavedThreads() {
-  return useContext(SavedThreadsContext);
+function readTheme() {
+  try {
+    if (JSON.parse(localStorage.getItem(themeKey)) === 'light') return 'light';
+  } catch {
+    // Use the default theme.
+  }
+  return 'dark';
+}
+
+function toggleId(current, id) {
+  return current.includes(id) ? current.filter(item => item !== id) : [id, ...current].slice(0, 100);
+}
+
+export function PreferencesProvider({ children }) {
+  const [saved, setSaved] = useState(() => readList(storageKey, /^[0-9a-f]{24}$/));
+  const [joined, setJoined] = useState(() => readList(joinedKey, /^[a-z0-9-]+$/));
+  const [theme, setTheme] = useState(readTheme);
+
+  useEffect(() => savePreference(storageKey, saved), [saved]);
+  useEffect(() => savePreference(joinedKey, joined), [joined]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    savePreference(themeKey, theme);
+  }, [theme]);
+
+  return <PreferencesContext.Provider value={{
+    saved, joined, theme,
+    toggleSaved: id => setSaved(current => toggleId(current, id)),
+    toggleJoined: id => setJoined(current => toggleId(current, id)),
+    toggleTheme: () => setTheme(current => current === 'dark' ? 'light' : 'dark'),
+  }}>{children}</PreferencesContext.Provider>;
+}
+
+export function usePreferences() {
+  return useContext(PreferencesContext);
 }

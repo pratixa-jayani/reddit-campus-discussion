@@ -3,9 +3,9 @@ import { createConnection } from './db.js';
 
 const { client, communities, posts } = createConnection();
 const sampleCommunities = [
-  { _id: 'campus-help', name: 'Campus Help', initials: 'CH', description: 'Find answers about campus services, accounts, Wi-Fi, and shared spaces.' },
-  { _id: 'web-development', name: 'Web Development', initials: 'WD', description: 'Share what you are building and work through frontend and backend questions.' },
-  { _id: 'student-life', name: 'Student Life', initials: 'SL', description: 'Compare notes on clubs, events, study routines, and life on campus.' },
+  { _id: 'campus-help', name: 'Campus Help', initials: 'CH', topic: 'campus', description: 'Find answers about campus services, accounts, Wi-Fi, and shared spaces.' },
+  { _id: 'web-development', name: 'Web Development', initials: 'WD', topic: 'technology', description: 'Share what you are building and work through frontend and backend questions.' },
+  { _id: 'student-life', name: 'Student Life', initials: 'SL', topic: 'campus', description: 'Compare notes on clubs, events, study routines, and life on campus.' },
 ];
 
 const samples = [

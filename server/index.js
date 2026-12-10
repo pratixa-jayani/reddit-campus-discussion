@@ -3,6 +3,7 @@ import { ObjectId } from 'mongodb';
 import { fileURLToPath } from 'node:url';
 import { createConnection } from './db.js';
 import { rankSimilarPosts } from './similarity.js';
+import { topics } from '../shared/community-topics.js';
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -66,6 +67,30 @@ api.get('/health', async (req, res) => {
 
 api.get('/communities', async (req, res) => {
   res.json(await communities.find().sort({ name: 1 }).toArray());
+});
+
+api.post('/communities', async (req, res) => {
+  const { topic } = req.body ?? {};
+  const name = readText(req.body?.name, 'Community name', 3, 48);
+  const description = readText(req.body?.description, 'Description', 10, 180);
+  if (!topics.some(option => option.id === topic)) throw new RequestError(400, 'Choose a valid community topic.');
+  if (!/[\p{L}\p{N}]/u.test(name)) throw new RequestError(400, 'The name must contain a letter or number.');
+
+  const slug = name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (slug === 'new') throw new RequestError(400, 'Choose a more specific community name.');
+  const initials = name.match(/[\p{L}\p{N}]+/gu).slice(0, 2)
+    .map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
+  const community = {
+    _id: slug || 'community-' + new ObjectId().toHexString(), name, description, initials, topic,
+  };
+  try {
+    await communities.insertOne(community);
+  } catch (error) {
+    if (error.code === 11000) throw new RequestError(409, 'A community with that name already exists.');
+    throw error;
+  }
+  res.status(201).json(community);
 });
 
 function findFeed(req, query = {}) {
@@ -231,7 +256,7 @@ try {
   await posts.createIndex({ communityId: 1, createdAt: -1, _id: -1 });
   const port = Number(process.env.PORT || 3001);
   const host = process.env.BIND_HOST || '127.0.0.1';
-  const server = app.listen(port, host, () => console.log('Campus Discussions is listening on port ' + port));
+  const server = app.listen(port, host, () => console.log('reddit-campus Discussion is listening on port ' + port));
   server.on('error', async error => {
     console.error('Could not start the web server:', error.message);
     await client.close();

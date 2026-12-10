@@ -2,8 +2,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom';
 import { useResource } from './api.js';
 import { Layout } from './Layout.jsx';
-import { SavedThreadsProvider } from './preferences.jsx';
-import { CommunitiesPage } from './pages/Communities.jsx';
+import { PreferencesProvider } from './preferences.jsx';
+import { AboutPage } from './pages/About.jsx';
+import { CommunitiesPage, CreateCommunityPage } from './pages/Communities.jsx';
 import { FeedPage, SavedPage } from './pages/Feed.jsx';
 import { ComposePage, EditPage } from './pages/PostEditor.jsx';
 import { ThreadPage } from './pages/Thread.jsx';
@@ -27,13 +28,16 @@ function EditRoute() {
 function App() {
   const communities = useResource('/communities');
   return (
-    <SavedThreadsProvider>
+    <PreferencesProvider>
       <Layout communities={communities.data || []}>
         <Routes>
           <Route path="/" element={<FeedPage communities={communities.data || []} />} />
           <Route path="/communities" element={<CommunitiesPage {...communities} />} />
+          <Route path="/communities/new" element={<CreateCommunityPage
+            onCreated={community => communities.updateData(current => [...(current || []), community])} />} />
           <Route path="/communities/:communityId" element={<FeedPage communities={communities.data || []} />} />
           <Route path="/saved" element={<SavedPage communities={communities.data || []} />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/communities/:communityId/new" element={<ComposerRoute />} />
           <Route path="/posts/:postId" element={<ThreadRoute />} />
           <Route path="/posts/:postId/edit" element={<EditRoute />} />
@@ -43,7 +47,7 @@ function App() {
           </section>} />
         </Routes>
       </Layout>
-    </SavedThreadsProvider>
+    </PreferencesProvider>
   );
 }
 

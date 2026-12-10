@@ -1,4 +1,4 @@
-# Campus Discussions
+# reddit-campus Discussion
 
 **FSD Phase III submission**  
 **Benchmark** — Reddit, an online communities platform
@@ -7,9 +7,11 @@
 
 A community member can draft a question that someone has already answered. Repeated questions can split useful replies across several threads.
 
-Campus Discussions adds **Check similar discussions** to the post composer. The API finds up to three similar titles within the selected community. The member can open an existing thread, see its accepted answer when available, or publish their question. The composer keeps the draft when the member opens a match and returns.
+reddit-campus Discussion adds **Check similar discussions** to the post composer. The API finds up to three similar titles within the selected community. The member can open an existing thread, see its accepted answer when available, or publish their question. The composer keeps the draft when the member opens a match and returns.
 
 The redesigned campus feed supports search across communities, an Open or Answered filter, and sorting by date or votes. Readers can upvote, downvote, and save discussions. Votes are stored in MongoDB and associated with an anonymous browser ID. Saved threads stay in that browser. Users can create, read, edit, and delete posts, add replies, and mark an answer as accepted.
+
+Explore groups by topic, join communities to add sidebar shortcuts, or create a community in two steps. Community records are saved in MongoDB. Joined communities and the light or dark theme preference stay in the current browser.
 
 ## Run locally
 
@@ -45,19 +47,21 @@ React + HTML5 + Tailwind CSS
 ~~~
 
 - **Campus Feed** at / shows recent discussions from all communities and supports site-wide search.
-- **Communities** at /communities lists the available communities.
+- **Explore Communities** at /communities groups communities by topic and supports joining and filtering.
+- **Start a Community** at /communities/new collects a topic, name, and description.
 - **Community Feed** at /communities/:communityId displays posts and lets users filter them.
 - **Saved Threads** at /saved lists posts bookmarked in the current browser.
 - **Create Post** at /communities/:communityId/new checks a draft and publishes it.
 - **Thread Details** at /posts/:postId shows replies and the accepted answer.
 - **Edit Post** at /posts/:postId/edit saves changes to a post.
+- **About** at /about explains the campus discussion features and credits the Reddit benchmark.
 
 React Router connects the screens. React uses useState for draft fields, request status, and results, and useEffect to load data when a route changes. Axios sends and receives JSON. The server validates input, returns JSON errors, and serves the production React build.
 
 ## Database schema and matching
 
 ~~~text
-Community { _id: String, name: String, initials: String, description: String }
+Community { _id: String, name: String, initials: String, description: String, topic: String }
 
 Post {
   _id: ObjectId, communityId: String, title: String, description: String,
@@ -75,6 +79,7 @@ All paths below are relative to /api.
 
 - **GET /health** checks the MongoDB connection.
 - **GET /communities** lists communities.
+- **POST /communities** accepts a topic, name, and description and returns the created community with status 201. Invalid fields return 400 and a duplicate name slug returns 409.
 - **GET /posts** lists posts across communities. An optional comma-separated ids parameter fetches saved posts.
 - **GET /communities/:id/posts** lists posts in one community. Both feed endpoints support q, status (open or answered), and sort (newest, oldest, or top).
 - **POST /communities/:id/similar-posts** accepts a title and returns a matches array with titles, scores, and accepted-answer references.
@@ -94,7 +99,7 @@ All paths below are relative to /api.
 4. Write an unrelated question, publish it, and reload. Edit it, add a reply, and mark the reply as accepted.
 5. Return to the feed, search for the post, and try the Answered filter. Upvote and save the post, then open **Saved** and reload to show that both actions persisted. Delete the demo post when finished.
 
-Verified in a production build with MongoDB and Chrome. Browser checks covered navigation, search, sorting, filters, matching, draft restoration, CRUD, replies, voting, saving, and a 360 px mobile layout. API checks covered input validation, match ranking, community scope, and concurrent voting.
+Verified in a production build with MongoDB and Chrome. Browser checks covered navigation, search, sorting, filters, matching, draft restoration, CRUD, replies, voting, saving, joining, community creation, both themes, and the mobile layout. API checks covered input validation, match ranking, community scope, duplicate community names, and concurrent voting.
 
 ## GitHub and deployment
 

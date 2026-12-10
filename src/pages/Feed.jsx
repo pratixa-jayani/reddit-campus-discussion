@@ -1,8 +1,8 @@
 import { ArrowUpRight, Bookmark, ChevronDown, MessageCircle, Search, SlidersHorizontal } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { communityPath, postPath, useResource } from '../api.js';
-import { Alert, CommunityAvatar, Loading, PostCard } from '../components.jsx';
-import { useSavedThreads } from '../preferences.jsx';
+import { Alert, CommunityAvatar, JoinButton, Loading, PostCard } from '../components.jsx';
+import { usePreferences } from '../preferences.jsx';
 
 const filters = [['', 'All posts'], ['open', 'Open'], ['answered', 'Answered']];
 
@@ -87,6 +87,7 @@ export function FeedPage({ communities }) {
             <h1>{community?.name || (communityId ? 'Discussions' : 'Your campus feed')}</h1>
             <p>{community?.description || (!communityId ? 'Questions, answers, and updates from across campus.' : null)}</p>
           </div>
+          {community && <JoinButton community={community} />}
           {!communityId && <MessageCircle className="feed-heading-mark" aria-hidden="true" strokeWidth={0.85} />}
         </header>
         {communityId && <form className="community-search" role="search" aria-label="Search this community"
@@ -129,7 +130,7 @@ function SavedList({ saved, communities }) {
 }
 
 export function SavedPage({ communities }) {
-  const { saved } = useSavedThreads();
+  const { saved } = usePreferences();
   return (
     <div className="reading-width">
       <header className="page-heading"><h1>Saved threads</h1><p>Discussions you’ve bookmarked in this browser.</p></header>
