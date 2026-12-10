@@ -26,6 +26,20 @@ function readPost({ title, description } = {}) {
   };
 }
 
+function visitorId(req) {
+  const id = req.get('x-campus-visitor');
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id || '') ? id : null;
+}
+
+function publicPost(post, req) {
+  const { votes, ...fields } = post;
+  return {
+    ...fields,
+    score: post.score ?? 0,
+    viewerVote: votes?.[visitorId(req)] ?? 0,
+  };
+}
+
 const { client, communities, posts } = createConnection();
 const app = express();
 const api = express.Router();
@@ -54,9 +68,8 @@ api.get('/communities', async (req, res) => {
   res.json(await communities.find().sort({ name: 1 }).toArray());
 });
 
-api.get('/communities/:communityId/posts', async (req, res) => {
-  const query = { communityId: req.community._id };
-  const { status, sort, q } = req.query;
+function findFeed(req, query = {}) {
+  const { status, sort, q, ids } = req.query;
   if (typeof q === 'string' && q.trim()) {
     const term = q.trim().slice(0, 120).replace(/[|\\{}()[\]^$+*?.-]/g, '\\$&');
     const search = new RegExp(term, 'i');
@@ -64,10 +77,35 @@ api.get('/communities/:communityId/posts', async (req, res) => {
   }
   if (status === 'answered') query.acceptedReplyId = { $ne: null };
   if (status === 'open') query.acceptedReplyId = null;
+  if (typeof ids === 'string') {
+    query._id = { $in: ids.split(',').slice(0, 100).filter(id => ObjectId.isValid(id)).map(id => new ObjectId(id)) };
+  }
 
+  const visitor = visitorId(req);
   const direction = sort === 'oldest' ? 1 : -1;
-  const items = await posts.find(query, { projection: { replies: 0 } })
-    .sort({ createdAt: direction, _id: direction }).limit(100).toArray();
+  const order = { createdAt: direction, _id: direction };
+  const stages = [{ $match: query }];
+  // Older posts have no score. Treat them as zero when sorting.
+  if (sort === 'top') stages.push({ $set: { score: { $ifNull: ['$score', 0] } } });
+  stages.push(
+    { $sort: sort === 'top' ? { score: -1, ...order } : order },
+    { $limit: 100 },
+    { $set: {
+      score: { $ifNull: ['$score', 0] },
+      replyCount: { $size: { $ifNull: ['$replies', []] } },
+      viewerVote: visitor ? { $ifNull: ['$votes.' + visitor, 0] } : 0,
+    } },
+    { $project: { replies: 0, votes: 0 } },
+  );
+  return posts.aggregate(stages).toArray();
+}
+
+api.get('/posts', async (req, res) => {
+  res.json({ posts: await findFeed(req) });
+});
+
+api.get('/communities/:communityId/posts', async (req, res) => {
+  const items = await findFeed(req, { communityId: req.community._id });
   res.json({ community: req.community, posts: items });
 });
 
@@ -95,7 +133,7 @@ api.get('/posts/:postId', async (req, res) => {
   const post = await posts.findOne({ _id: req.postId });
   if (!post) throw new RequestError(404, 'Post not found.');
   const community = await communities.findOne({ _id: post.communityId });
-  res.json({ post, community });
+  res.json({ post: publicPost(post, req), community });
 });
 
 api.patch('/posts/:postId', async (req, res) => {
@@ -106,7 +144,29 @@ api.patch('/posts/:postId', async (req, res) => {
     { returnDocument: 'after' },
   );
   if (!post) throw new RequestError(404, 'Post not found.');
-  res.json(post);
+  res.json(publicPost(post, req));
+});
+
+api.patch('/posts/:postId/vote', async (req, res) => {
+  const visitor = visitorId(req);
+  const value = req.body?.value;
+  if (!visitor || ![-1, 0, 1].includes(value)) {
+    throw new RequestError(400, 'A valid browser ID and a vote of -1, 0, or 1 are required.');
+  }
+  const field = 'votes.' + visitor;
+  const previous = { $ifNull: ['$' + field, 0] };
+  const pipeline = [{ $set: {
+    [field]: value,
+    score: { $add: [{ $ifNull: ['$score', 0] }, { $subtract: [value, previous] }] },
+  } }];
+  if (value === 0) pipeline.push({ $unset: field });
+  // Update the score and ballot together even when different browsers vote concurrently.
+  const post = await posts.findOneAndUpdate({ _id: req.postId }, pipeline, {
+    returnDocument: 'after',
+    projection: { score: 1 },
+  });
+  if (!post) throw new RequestError(404, 'Post not found.');
+  res.json({ score: post.score, viewerVote: value });
 });
 
 api.delete('/posts/:postId', async (req, res) => {
@@ -124,7 +184,7 @@ api.post('/posts/:postId/replies', async (req, res) => {
     { returnDocument: 'after' },
   );
   if (!post) throw new RequestError(404, 'Post not found.');
-  res.status(201).json(post);
+  res.status(201).json(publicPost(post, req));
 });
 
 api.patch('/posts/:postId/accepted-answer', async (req, res) => {
@@ -141,7 +201,7 @@ api.patch('/posts/:postId/accepted-answer', async (req, res) => {
     { returnDocument: 'after' },
   );
   if (!post) throw new RequestError(404, 'Post or reply not found.');
-  res.json(post);
+  res.json(publicPost(post, req));
 });
 
 api.use((req, res) => res.status(404).json({ error: 'API route not found.' }));

@@ -1,7 +1,24 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 
-export const api = axios.create({ baseURL: '/api', timeout: 10000 });
+function getVisitorId() {
+  const key = 'campus-discussions:visitor';
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) return saved;
+    const id = crypto.randomUUID();
+    localStorage.setItem(key, id);
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+export const api = axios.create({
+  baseURL: '/api',
+  timeout: 10000,
+  headers: { 'X-Campus-Visitor': getVisitorId() },
+});
 export const communityPath = id => '/communities/' + encodeURIComponent(id);
 export const postPath = id => '/posts/' + encodeURIComponent(id);
 

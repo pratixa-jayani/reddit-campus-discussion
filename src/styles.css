@@ -2,66 +2,151 @@
 
 @theme {
   --font-sans: "Segoe UI", system-ui, sans-serif;
+  --color-paper: #f5f6f0;
+  --color-surface: #fff;
+  --color-line: #dfe3d8;
+  --color-ink: #172820;
+  --color-muted: #536359;
+  --color-forest: #183f32;
+  --color-deep: #103127;
+  --color-leaf: #e6eee2;
+  --color-lime: #dcefa7;
 }
 
 @layer base {
-  body { @apply bg-slate-50 text-slate-900 antialiased; }
-  a, button { @apply transition-colors; }
-  :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-600; }
+  body { @apply bg-paper text-ink antialiased; }
+  button, a { @apply transition-colors; }
   button:disabled { @apply cursor-not-allowed opacity-55; }
-  h1 { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-forest; }
+  h1 { @apply text-[1.85rem] leading-tight font-bold tracking-tight sm:text-4xl; }
   h2 { @apply text-lg font-semibold tracking-tight; }
+  #replies-heading { scroll-margin-top: 6rem; }
 }
 
 @layer components {
-  .site-header { @apply border-b border-slate-200 bg-white; }
-  .site-header-inner { @apply mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-7; }
-  .brand { @apply inline-flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg; }
-  .brand-mark { @apply grid h-8 w-8 place-items-center rounded-lg bg-indigo-700 text-sm font-semibold text-white; }
-  .nav-link { @apply rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100; }
-  .skip-link { @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-2; }
-  .page { @apply mx-auto max-w-5xl px-4 py-7 sm:px-7 sm:py-10; }
+  .site-header { @apply sticky top-0 z-10 border-b border-line bg-surface; }
+  .site-header-inner { @apply mx-auto grid max-w-[90rem] grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 px-4 py-2.5 sm:grid-cols-[1fr_minmax(13rem,30rem)_1fr] sm:px-6 sm:py-3; }
+  .brand { @apply inline-flex w-fit min-w-0 items-center gap-2 text-[0.94rem] leading-tight font-bold tracking-tight sm:gap-2.5 sm:text-base; }
+  .brand-sub { @apply font-medium text-muted; }
+  .brand-mark { @apply grid size-9 shrink-0 place-items-center rounded-[0.7rem] bg-lime text-deep sm:size-10; }
+  .global-search { @apply col-span-2 row-start-2 flex min-w-0 items-center gap-2.5 rounded-full border border-transparent bg-paper px-3.5 text-muted focus-within:border-forest sm:col-span-1 sm:row-start-auto; }
+  .global-search input, .community-search input { @apply h-9 min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none sm:h-10; }
+  .global-search input:focus-visible, .community-search input:focus-visible { @apply outline-none; }
+  .global-search svg, .community-search svg { @apply shrink-0; }
+  .search-icon { @apply grid min-h-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-forest; }
+  .header-action { @apply justify-self-end whitespace-nowrap; }
+  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:z-50 focus:rounded focus:bg-surface focus:p-2; }
+
+  .app-grid { @apply mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] md:grid-cols-[13.25rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]; }
+  .sidebar { @apply hidden self-start border-r border-line px-4 pt-5 md:sticky md:top-[4.05rem] md:block md:min-h-[calc(100vh-4.05rem)] lg:px-5; }
+  .main-nav { @apply grid gap-0.5; }
+  .nav-link { @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted hover:bg-leaf hover:text-ink; }
+  .nav-link[aria-current="page"] { @apply bg-lime font-semibold text-deep; }
+  .sidebar-community { @apply mt-6 grid gap-0.5 border-t border-line pt-4; }
+  .sidebar-community > div { @apply mb-1 flex items-center justify-between px-2; }
+  .sidebar-community h2 { @apply text-xs font-semibold tracking-wide text-muted uppercase; }
+  .icon-link { @apply grid size-8 place-items-center rounded-lg text-muted hover:bg-leaf hover:text-forest; }
+  .community-nav { @apply flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm hover:bg-leaf; }
+  .community-nav[aria-current="page"] { @apply bg-leaf font-semibold text-forest; }
+  .community-nav .community-icon, .post-community .community-icon { @apply size-6 rounded-full text-[0.625rem]; }
+  .mobile-nav { @apply fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-line bg-surface px-3 pt-1 md:hidden; padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
+  .mobile-nav .nav-link { @apply min-h-12 flex-1 flex-col justify-center gap-0.5 px-1 py-1 text-xs; }
+  .mobile-nav .nav-link[aria-current="page"] { @apply bg-leaf; }
+  .page { @apply min-w-0 px-3 pb-24 pt-4 sm:px-6 sm:pt-6 md:pb-12 lg:px-7; }
   .reading-width { @apply mx-auto max-w-3xl; }
-  .intro { @apply mb-7 rounded-2xl bg-indigo-950 p-6 text-white sm:p-10; }
-  .intro p { @apply mt-3 max-w-xl text-sm leading-6 text-indigo-100 sm:text-base; }
-  .community-grid { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
-  .community-card { @apply flex h-full flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 hover:border-indigo-400 hover:bg-indigo-50/40; }
-  .community-card p { @apply flex-1 text-sm leading-relaxed text-slate-600; }
-  .community-icon { @apply grid h-10 w-10 place-items-center rounded-lg bg-indigo-100 text-sm font-bold text-indigo-800; }
-  .web-development { @apply bg-cyan-100 text-cyan-900; }
-  .student-life { @apply bg-amber-100 text-amber-900; }
-  .card-action { @apply mt-2 flex justify-between text-sm font-semibold text-indigo-800; }
-  .heading-row { @apply mb-5 flex flex-wrap items-end justify-between gap-4; }
-  .muted { @apply text-sm leading-relaxed text-slate-600; }
-  .back-link { @apply mb-4 inline-block text-sm font-semibold text-indigo-800 hover:underline; }
-  .text-link { @apply text-sm font-semibold text-indigo-800 underline decoration-indigo-300 underline-offset-3 hover:text-indigo-950; }
-  .panel { @apply rounded-xl border border-slate-200 bg-white p-4 sm:p-5; }
-  .button { @apply inline-flex min-h-10 items-center justify-center rounded-lg px-3.5 py-2 text-center text-sm font-semibold; }
-  .primary { @apply bg-indigo-700 text-white hover:bg-indigo-800; }
-  .secondary { @apply border border-slate-300 bg-white text-slate-800 hover:border-indigo-500 hover:bg-indigo-50; }
-  .quiet { @apply text-slate-700 hover:bg-slate-100; }
-  .danger { @apply border border-red-200 bg-white text-red-800 hover:bg-red-50; }
-  .field { @apply flex min-w-0 flex-col gap-1.5 text-sm font-medium; }
-  .field input, .field textarea, .field select { @apply min-h-10 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900; }
+
+  .feed-layout { @apply grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_16rem] 2xl:gap-7; }
+  .feed-main { @apply min-w-0; }
+  .feed-heading { @apply relative isolate mb-4 flex min-h-32 items-center overflow-hidden rounded-2xl bg-deep px-4 py-5 text-white sm:min-h-40 sm:px-6; }
+  .feed-heading-text { @apply relative z-[1] min-w-0; }
+  .feed-heading-text > .community-icon { @apply mb-2 size-8; }
+  .feed-heading p { @apply mt-1.5 max-w-lg text-sm leading-relaxed text-[#d1e2d6] sm:text-base; }
+  .feed-heading-mark { @apply absolute -right-3 -bottom-9 size-44 rotate-[-13deg] text-[#789482]/25 sm:right-4 sm:size-52; }
+  .feed-toolbar { @apply overflow-hidden rounded-xl border border-line bg-surface; }
+  .feed-toolbar-line { @apply flex flex-wrap items-center justify-between gap-2 px-2 py-2 sm:px-3; }
+  .filter-tabs { @apply flex max-w-full flex-wrap items-center gap-0.5; }
+  .filter-tabs button { @apply min-h-9 rounded-full px-2.5 text-xs font-semibold text-muted hover:bg-paper sm:px-3.5 sm:text-sm; }
+  .filter-tabs button[aria-pressed="true"] { @apply bg-leaf text-forest; }
+  .sort-select { @apply relative inline-flex items-center gap-1.5 rounded-lg bg-paper px-2.5 text-xs font-semibold text-muted; }
+  .sort-select select { @apply min-h-9 cursor-pointer appearance-none bg-transparent pr-4 text-ink; }
+  .sort-select svg:last-child { @apply pointer-events-none absolute right-2; }
+  .search-summary { @apply flex flex-wrap gap-2 border-t border-line px-3 py-2 text-sm text-muted wrap-anywhere; }
+  .search-summary button { @apply ml-auto; }
+  .community-search { @apply mb-3 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted focus-within:border-forest; }
+
+  .feed-aside { @apply hidden self-start xl:sticky xl:top-[5.5rem] xl:grid xl:gap-4; }
+  .aside-card { @apply rounded-xl border border-line bg-[#edf1e8] p-4; }
+  .aside-heading { @apply mb-2 flex items-center gap-2.5; }
+  .aside-heading .community-icon { @apply size-7 rounded-full text-[0.68rem]; }
+  .aside-card h2 { @apply text-sm font-bold; }
+  .active-list { @apply mt-1 divide-y divide-line; }
+  .active-list li { @apply py-2.5 last:pb-0; }
+  .active-list a { @apply flex justify-between gap-2 text-sm font-semibold leading-snug hover:text-forest hover:underline; }
+  .active-list svg { @apply shrink-0 text-muted; }
+  .active-replies { @apply mt-1 inline-block text-xs text-muted; }
+
+  .page-heading { @apply mb-5; }
+  .page-heading p { @apply mt-1.5 text-sm leading-relaxed text-muted sm:text-base; }
+  .post-list { @apply mt-3 grid gap-2.5; }
+  .post-card { @apply min-w-0 rounded-xl border border-line bg-surface p-3.5 hover:border-[#b8c5b5] sm:p-4.5; }
+  .post-card h2 { @apply text-[1.04rem] leading-snug sm:text-xl; }
+  .post-link { @apply wrap-anywhere hover:text-forest hover:underline; }
+  .post-meta { @apply mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted; }
+  .post-community { @apply inline-flex items-center gap-1.5 font-semibold text-forest hover:underline; }
+  .post-status { @apply ml-auto; }
+  .status { @apply inline-flex rounded-full bg-paper px-2 py-0.5 text-xs font-semibold leading-[1.2rem] text-muted; }
+  .status-answered { @apply bg-leaf text-deep; }
+  .post-actions { @apply mt-3 flex flex-wrap items-center gap-1.5 sm:gap-2; }
+  .vote-control, .action-pill { @apply inline-flex min-h-9 items-center rounded-full bg-paper text-sm font-semibold text-ink; }
+  .vote-control button { @apply grid size-9 place-items-center rounded-full hover:bg-leaf; }
+  .vote-control button[aria-pressed="true"], .action-pill[aria-pressed="true"] { @apply bg-lime text-deep; }
+  .vote-control button[aria-pressed="true"] svg { @apply fill-current; }
+  .vote-control output { @apply min-w-4 px-0.5 text-center text-xs tabular-nums; }
+  .action-pill { @apply gap-1.5 px-2.5 text-xs hover:bg-leaf sm:px-3 sm:text-sm; }
+  .vote-error { @apply basis-full text-xs text-red-800; }
+
+  .community-grid { @apply grid gap-3 sm:grid-cols-2 xl:grid-cols-3; }
+  .community-card { @apply flex h-full min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4 hover:border-forest sm:p-5; }
+  .community-card p { @apply flex-1 text-sm leading-relaxed text-muted; }
+  .community-icon { @apply grid size-10 shrink-0 place-items-center rounded-xl bg-leaf text-sm font-bold text-deep; }
+  .web-development { @apply bg-[#dfe9f5] text-[#213851]; }
+  .student-life { @apply bg-[#f8e7c4] text-[#63491a]; }
+  .card-action { @apply mt-3 flex items-center justify-between text-sm font-semibold text-forest; }
+  .empty-state { @apply mt-3 grid justify-items-start gap-2 rounded-xl border border-line bg-surface p-5 sm:p-6; }
+  .empty-state p { @apply text-sm text-muted; }
+  .empty-state .button { @apply mt-1; }
+
+  .muted { @apply text-sm leading-relaxed text-muted; }
+  .back-link, .text-link { @apply font-semibold text-forest hover:underline; }
+  .back-link { @apply mb-4 inline-block text-sm; }
+  .text-link { @apply text-sm underline-offset-4; }
+  .panel { @apply rounded-xl border border-line bg-surface p-4 sm:p-6; }
+  .button { @apply inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-center text-sm font-semibold sm:px-3.5; }
+  .primary { @apply bg-forest text-white hover:bg-deep; }
+  .secondary { @apply border border-line bg-surface text-forest hover:bg-leaf; }
+  .field { @apply flex min-w-0 flex-col gap-1.5 text-sm font-semibold; }
+  .field-label { @apply flex items-center justify-between gap-2; }
+  .field-label small { @apply text-xs font-normal text-muted tabular-nums; }
+  .field input, .field textarea { @apply min-h-10 min-w-0 rounded-lg border border-line bg-paper px-3 py-2 text-base font-normal text-ink; }
   .field textarea { @apply resize-y; }
   .form-stack { @apply grid gap-4; }
   .form-actions { @apply flex flex-wrap justify-end gap-2; }
-  .filter-bar { @apply grid gap-3 sm:flex sm:flex-wrap sm:items-end; }
   .alert { @apply my-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900; }
-  .notice { @apply my-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900; }
-  .post-list { @apply mt-5 grid gap-3; }
-  .post-card { @apply rounded-xl border border-slate-200 bg-white p-4 sm:p-5; }
-  .post-link { @apply wrap-anywhere hover:text-indigo-800 hover:underline; }
-  .post-meta { @apply mb-2 flex flex-wrap items-center gap-2.5 text-xs text-slate-600; }
-  .status { @apply rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700; }
-  .status-answered { @apply bg-emerald-100 text-emerald-900; }
-  .match-panel { @apply rounded-lg border border-indigo-200 bg-indigo-50 p-4; }
-  .match-panel p { @apply mt-2 text-sm text-slate-700; }
-  .match-list { @apply mt-2 divide-y divide-indigo-100; }
+  .notice { @apply my-3 rounded-lg border border-line bg-leaf p-3 text-sm text-deep; }
+  .match-panel { @apply rounded-lg border border-line bg-leaf p-4; }
+  .match-panel p { @apply mt-2 text-sm text-muted; }
+  .match-list { @apply mt-2 divide-y divide-line; }
   .match-list li { @apply flex flex-wrap items-center justify-between gap-2 py-2; }
-  .thread-description { @apply my-5 leading-relaxed text-slate-800; }
+  .suggested-title { @apply inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline; }
+  .suggested-title svg { @apply shrink-0; }
+
+  .thread-description { @apply my-5 leading-relaxed text-muted; }
+  .thread-actions { @apply flex flex-wrap justify-between gap-3 border-t border-line pt-3; }
+  .thread-actions .post-actions { @apply mt-0; }
+  .thread-management { @apply flex min-h-9 items-center gap-3; }
+  .delete-link { @apply text-red-800; }
   .replies { @apply mt-5 grid gap-3; }
   .reply-list { @apply grid gap-2; }
-  .reply { @apply rounded-xl border border-slate-200 bg-white p-4; }
-  .accepted { @apply border-emerald-300 bg-emerald-50; }
+  .reply { @apply rounded-xl border border-line bg-surface p-4; }
+  .accepted { @apply border-[#b9c9b6] bg-leaf; }
 }

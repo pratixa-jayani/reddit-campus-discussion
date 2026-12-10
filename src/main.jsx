@@ -1,6 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom';
-import { CommunitiesPage, FeedPage } from './pages/Communities.jsx';
+import { useResource } from './api.js';
+import { Layout } from './Layout.jsx';
+import { SavedThreadsProvider } from './preferences.jsx';
+import { CommunitiesPage } from './pages/Communities.jsx';
+import { FeedPage, SavedPage } from './pages/Feed.jsx';
 import { ComposePage, EditPage } from './pages/PostEditor.jsx';
 import { ThreadPage } from './pages/Thread.jsx';
 import './styles.css';
@@ -21,32 +25,25 @@ function EditRoute() {
 }
 
 function App() {
+  const communities = useResource('/communities');
   return (
-    <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header">
-        <div className="site-header-inner">
-          <Link to="/" className="brand">
-            <span className="brand-mark" aria-hidden="true">cd</span>
-            Campus Discussions
-          </Link>
-          <nav aria-label="Main navigation"><Link className="nav-link" to="/">Communities</Link></nav>
-        </div>
-      </header>
-      <main id="main-content" className="page" tabIndex={-1}>
+    <SavedThreadsProvider>
+      <Layout communities={communities.data || []}>
         <Routes>
-          <Route path="/" element={<CommunitiesPage />} />
-          <Route path="/communities/:communityId" element={<FeedPage />} />
+          <Route path="/" element={<FeedPage communities={communities.data || []} />} />
+          <Route path="/communities" element={<CommunitiesPage {...communities} />} />
+          <Route path="/communities/:communityId" element={<FeedPage communities={communities.data || []} />} />
+          <Route path="/saved" element={<SavedPage communities={communities.data || []} />} />
           <Route path="/communities/:communityId/new" element={<ComposerRoute />} />
           <Route path="/posts/:postId" element={<ThreadRoute />} />
           <Route path="/posts/:postId/edit" element={<EditRoute />} />
           <Route path="*" element={<section className="panel">
             <h1 className="text-2xl font-bold">Page not found</h1>
-            <Link className="text-link mt-3 inline-block" to="/">Browse communities</Link>
+            <Link className="text-link mt-3 inline-block" to="/">Back to feed</Link>
           </section>} />
         </Routes>
-      </main>
-    </>
+      </Layout>
+    </SavedThreadsProvider>
   );
 }
 

@@ -1,3 +1,4 @@
+import { ArrowUpRight, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, communityPath, errorMessage, postPath, useResource } from '../api.js';
@@ -24,7 +25,7 @@ function SimilarThreads({ matches }) {
         <ul className="match-list">
           {matches.map(match => (
             <li key={match._id}>
-              <Link className="text-link" to={postPath(match._id)}>{match.title}</Link>
+              <Link className="suggested-title" to={postPath(match._id)}>{match.title}<ArrowUpRight size={16} aria-hidden="true" /></Link>
               <Status answered={match.acceptedReplyId} />
             </li>
           ))}
@@ -89,11 +90,15 @@ export function ComposePage({ communityId }) {
   return (
     <div className="reading-width">
       <Link className="back-link" to={base}>← Back to discussions</Link>
-      <header className="heading-row"><h1>Create a post</h1></header>
+      <header className="page-heading">
+        <h1>Create a post</h1>
+        <p>Add a title and check whether someone has already asked your question.</p>
+      </header>
       <PostForm values={values} setValues={setValues} disabled={Boolean(busy)} onSubmit={publish}>
         <Alert>{error}</Alert>
         <div className="form-actions">
           <button className="button secondary" type="button" onClick={checkSimilar} disabled={Boolean(busy)}>
+            <ScanSearch size={17} aria-hidden="true" />
             {busy === 'check' ? 'Checking…' : 'Check similar discussions'}
           </button>
           <button className="button primary" disabled={Boolean(busy)}>
@@ -142,7 +147,7 @@ export function EditPage({ postId }) {
   return (
     <div className="reading-width">
       <Link className="back-link" to={postPath(postId)}>← Back to thread</Link>
-      <header className="heading-row"><h1>Edit post</h1></header>
+      <header className="page-heading"><h1>Edit post</h1></header>
       {loading && <Loading />}
       <Alert>{error}</Alert>
       {data && <EditForm post={data.post} />}

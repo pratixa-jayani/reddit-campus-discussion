@@ -9,7 +9,7 @@ A community member can draft a question that someone has already answered. Repea
 
 Campus Discussions adds **Check similar discussions** to the post composer. The API finds up to three similar titles within the selected community. The member can open an existing thread, see its accepted answer when available, or publish their question. The composer keeps the draft when the member opens a match and returns.
 
-The community feed also supports keyword search, an Open or Answered filter, and newest or oldest sorting. Users can create, read, edit, and delete posts, add replies, and mark an answer as accepted.
+The redesigned campus feed supports search across communities, an Open or Answered filter, and sorting by date or votes. Readers can upvote, downvote, and save discussions. Votes are stored in MongoDB and associated with an anonymous browser ID. Saved threads stay in that browser. Users can create, read, edit, and delete posts, add replies, and mark an answer as accepted.
 
 ## Run locally
 
@@ -44,8 +44,10 @@ React + HTML5 + Tailwind CSS
        MongoDB database
 ~~~
 
-- **Communities** at / lists the available communities.
+- **Campus Feed** at / shows recent discussions from all communities and supports site-wide search.
+- **Communities** at /communities lists the available communities.
 - **Community Feed** at /communities/:communityId displays posts and lets users filter them.
+- **Saved Threads** at /saved lists posts bookmarked in the current browser.
 - **Create Post** at /communities/:communityId/new checks a draft and publishes it.
 - **Thread Details** at /posts/:postId shows replies and the accepted answer.
 - **Edit Post** at /posts/:postId/edit saves changes to a post.
@@ -60,11 +62,12 @@ Community { _id: String, name: String, initials: String, description: String }
 Post {
   _id: ObjectId, communityId: String, title: String, description: String,
   createdAt: Date, updatedAt: Date, acceptedReplyId: ObjectId | null,
+  score: Number, votes: { [browserId]: -1 | 1 },
   replies: [{ _id: ObjectId, text: String, createdAt: Date }]
 }
 ~~~
 
-A compound index on communityId, createdAt, and _id supports reads within a community. The suggestion API uses only the most recent 300 titles in that community. It lowercases each title, splits it into unique words, and drops common filler words. The Jaccard score is the number of shared words divided by the number of distinct words across both titles. The server filters weak matches and returns at most three results, ranked by score. Checking a title leaves the database unchanged.
+A compound index on communityId, createdAt, and _id supports reads within a community. The suggestion API uses only the most recent 300 titles in that community. It lowercases each title, splits it into unique words, and drops common filler words. The Jaccard score is the number of shared words divided by the number of distinct words across both titles. The server filters weak matches and returns at most three results, ranked by score. Checking a title leaves the database unchanged. Older posts default to zero votes. A single atomic MongoDB update changes the browser’s vote and the post’s total together.
 
 ## API
 
@@ -72,24 +75,26 @@ All paths below are relative to /api.
 
 - **GET /health** checks the MongoDB connection.
 - **GET /communities** lists communities.
-- **GET /communities/:id/posts** lists posts. Optional query inputs are q, status (open or answered), and sort (newest or oldest).
+- **GET /posts** lists posts across communities. An optional comma-separated ids parameter fetches saved posts.
+- **GET /communities/:id/posts** lists posts in one community. Both feed endpoints support q, status (open or answered), and sort (newest, oldest, or top).
 - **POST /communities/:id/similar-posts** accepts a title and returns a matches array with titles, scores, and accepted-answer references.
 - **POST /communities/:id/posts** accepts title and description and returns the saved post with status 201.
 - **GET /posts/:id** returns a post and its community.
 - **PATCH /posts/:id** saves an edited title and description.
+- **PATCH /posts/:id/vote** accepts a value of 1, -1, or 0 (clear). The browser ID is sent in the X-Campus-Visitor header.
 - **DELETE /posts/:id** deletes a post and its embedded replies and returns status 204.
 - **POST /posts/:id/replies** appends a reply.
 - **PATCH /posts/:id/accepted-answer** accepts a replyId or null to clear the accepted answer.
 
 ## Demo and verification
 
-1. Open **Campus Help** and click **Create post**.
+1. Open **Campus Help** and click **New post**.
 2. Enter **How do I reset my campus Wi-Fi password?** and check for similar discussions. **Reset campus Wi-Fi password** should rank first.
 3. Open the suggested thread. Point out the accepted answer and use the browser's Back button to show that the draft is still there.
 4. Write an unrelated question, publish it, and reload. Edit it, add a reply, and mark the reply as accepted.
-5. Return to the feed, search for the post, and try the Answered filter. Delete the demo post when finished.
+5. Return to the feed, search for the post, and try the Answered filter. Upvote and save the post, then open **Saved** and reload to show that both actions persisted. Delete the demo post when finished.
 
-Verified with a production build, a real MongoDB instance, and Chrome browser tests covering all five screens, JSON validation, match ranking and community scope, draft restoration, CRUD, accepted answers, and mobile width.
+Verified in a production build with MongoDB and Chrome. Browser checks covered navigation, search, sorting, filters, matching, draft restoration, CRUD, replies, voting, saving, and a 360 px mobile layout. API checks covered input validation, match ranking, community scope, and concurrent voting.
 
 ## GitHub and deployment
 
