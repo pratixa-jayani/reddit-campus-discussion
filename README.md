@@ -3,6 +3,8 @@
 **FSD Phase III submission**  
 **Benchmark** — Reddit, an online communities platform
 
+**Vercel deployment** — [reddit-campus Discussion](https://reddit-campus-discussion.vercel.app/). The frontend is live. Full-stack verification is pending correction of MongoDB Atlas authentication.
+
 ## Problem and enhancement
 
 A community member can draft a question that someone has already answered. Repeated questions can split useful replies across several threads.
