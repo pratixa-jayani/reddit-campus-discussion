@@ -3,7 +3,7 @@
 **FSD Phase III submission**  
 **Benchmark** — Reddit, an online communities platform
 
-**Vercel deployment** — [reddit-campus Discussion](https://reddit-campus-discussion.vercel.app/). The frontend is live. Full-stack verification is pending correction of MongoDB Atlas authentication.
+**Live Railway deployment** — [reddit-campus Discussion](https://reddit-campus-discussion-production.up.railway.app/)
 
 ## Problem and enhancement
 
@@ -107,10 +107,10 @@ Verified in a production build with MongoDB and Chrome. Browser checks covered n
 
 Upload this application folder as the repository root. Commit the lockfile and leave out .env, node_modules, dist, and .mongo-data.
 
-### Vercel
+### Railway
 
-Import the GitHub repository as a Vite project with the repository root as the project directory. Vercel builds the React app with **npm run build** and serves the **dist** directory. The **api/handler.js** function runs the same Express API as the local server. **vercel.json** routes API requests to the function and handles direct links to React pages.
+Railway builds the React frontend from the GitHub repository with **npm run build** and runs Express with **npm start**. Express serves the built frontend and the API under the same public domain. MongoDB runs in the same Railway project with persistent storage and a private network address.
 
-Set **MONGODB_URI** to a reachable MongoDB connection string in the Vercel project environment and **MONGODB_DB** to **campus_discussions**. Give the database user access to create the application's index and read and write the demo data. Populate the database once with **npm run seed** from a machine authorized to connect to the database. Use **/api/health** to verify the connection after deploying. [Vite on Vercel documentation](https://vercel.com/docs/frameworks/frontend/vite)
+The web service uses `BIND_HOST=0.0.0.0`, `PORT=8080`, and `MONGODB_DB=campus_discussions`. `MONGODB_URI` references the MongoDB service's private `MONGO_URL` through Railway's variable settings. The health check at **/api/health** verifies the database connection. A one-time **npm run seed** populated the hosted database with three communities and nine fictional posts.
 
 This exam prototype uses a shared demo workspace. Anyone who can reach its API can modify the demo posts, so use sample data only when hosting it.
